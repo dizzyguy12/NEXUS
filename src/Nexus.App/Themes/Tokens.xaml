@@ -1,0 +1,233 @@
+<!--
+    NEXUS design tokens.
+
+    Three layers, and components may only reference the last two:
+      1. Primitives  — raw values with no meaning attached (Nexus.Palette.*)
+      2. Semantic    — what a value is for (Nexus.Surface.*, Nexus.Text.*, Nexus.Accent.*)
+      3. Component   — per-control values derived from semantics (Nexus.Result.*, Nexus.Nav.*)
+
+    No control anywhere in the application declares a literal colour, radius, duration or
+    font size. Changing the product's look means changing this file.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- ================================================================
+         1. PRIMITIVES
+         A deep blue-black ground with a cyan/teal signal range. Warning and
+         danger are deliberately the only warm colours in the entire product.
+         ================================================================ -->
+
+    <Color x:Key="Nexus.Palette.Void">#05080C</Color>
+    <Color x:Key="Nexus.Palette.Abyss">#080C12</Color>
+    <Color x:Key="Nexus.Palette.Deep">#0B111A</Color>
+    <Color x:Key="Nexus.Palette.Slate">#101823</Color>
+    <Color x:Key="Nexus.Palette.Steel">#16202E</Color>
+    <Color x:Key="Nexus.Palette.Graphite">#1D2A3A</Color>
+    <Color x:Key="Nexus.Palette.Ash">#2A3A4D</Color>
+
+    <Color x:Key="Nexus.Palette.Cyan">#22E2EC</Color>
+    <Color x:Key="Nexus.Palette.CyanDim">#17A8B4</Color>
+    <Color x:Key="Nexus.Palette.CyanDeep">#0E6B75</Color>
+    <Color x:Key="Nexus.Palette.Teal">#12A0B2</Color>
+    <Color x:Key="Nexus.Palette.BlueWhite">#C4F6FC</Color>
+
+    <Color x:Key="Nexus.Palette.Fog">#8FA4B8</Color>
+    <Color x:Key="Nexus.Palette.Mist">#5E7285</Color>
+    <Color x:Key="Nexus.Palette.Chrome">#E6F1F7</Color>
+
+    <Color x:Key="Nexus.Palette.Amber">#F0A83C</Color>
+    <Color x:Key="Nexus.Palette.Red">#F2545B</Color>
+    <Color x:Key="Nexus.Palette.Green">#3FCF8E</Color>
+
+    <!-- ================================================================
+         2. SEMANTIC
+         ================================================================ -->
+
+    <!-- Surfaces, from furthest back to nearest the user -->
+    <SolidColorBrush x:Key="Nexus.Surface.Background" Color="{StaticResource Nexus.Palette.Abyss}" />
+    <SolidColorBrush x:Key="Nexus.Surface.Chrome" Color="{StaticResource Nexus.Palette.Void}" />
+    <SolidColorBrush x:Key="Nexus.Surface.Panel" Color="{StaticResource Nexus.Palette.Deep}" />
+    <SolidColorBrush x:Key="Nexus.Surface.Raised" Color="{StaticResource Nexus.Palette.Slate}" />
+    <SolidColorBrush x:Key="Nexus.Surface.Elevated" Color="{StaticResource Nexus.Palette.Steel}" />
+    <SolidColorBrush x:Key="Nexus.Surface.Hover" Color="#141F2C" />
+    <SolidColorBrush x:Key="Nexus.Surface.Selected" Color="#122A34" />
+    <SolidColorBrush x:Key="Nexus.Surface.Overlay" Color="#CC05080C" />
+
+    <!-- Borders -->
+    <SolidColorBrush x:Key="Nexus.Border.Subtle" Color="#17222F" />
+    <SolidColorBrush x:Key="Nexus.Border.Default" Color="{StaticResource Nexus.Palette.Graphite}" />
+    <SolidColorBrush x:Key="Nexus.Border.Strong" Color="{StaticResource Nexus.Palette.Ash}" />
+    <SolidColorBrush x:Key="Nexus.Border.Active" Color="{StaticResource Nexus.Palette.CyanDim}" />
+    <SolidColorBrush x:Key="Nexus.Border.Focus" Color="{StaticResource Nexus.Palette.Cyan}" />
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="Nexus.Text.Primary" Color="{StaticResource Nexus.Palette.Chrome}" />
+    <SolidColorBrush x:Key="Nexus.Text.Secondary" Color="{StaticResource Nexus.Palette.Fog}" />
+    <SolidColorBrush x:Key="Nexus.Text.Muted" Color="{StaticResource Nexus.Palette.Mist}" />
+    <SolidColorBrush x:Key="Nexus.Text.Accent" Color="{StaticResource Nexus.Palette.Cyan}" />
+    <SolidColorBrush x:Key="Nexus.Text.OnAccent" Color="{StaticResource Nexus.Palette.Void}" />
+    <SolidColorBrush x:Key="Nexus.Text.Inverse" Color="{StaticResource Nexus.Palette.Void}" />
+
+    <!-- Accents -->
+    <SolidColorBrush x:Key="Nexus.Accent.Primary" Color="{StaticResource Nexus.Palette.Cyan}" />
+    <SolidColorBrush x:Key="Nexus.Accent.Dim" Color="{StaticResource Nexus.Palette.CyanDim}" />
+    <SolidColorBrush x:Key="Nexus.Accent.Deep" Color="{StaticResource Nexus.Palette.CyanDeep}" />
+    <SolidColorBrush x:Key="Nexus.Accent.Secondary" Color="{StaticResource Nexus.Palette.Teal}" />
+    <SolidColorBrush x:Key="Nexus.Accent.Highlight" Color="{StaticResource Nexus.Palette.BlueWhite}" />
+
+    <!-- Status -->
+    <SolidColorBrush x:Key="Nexus.Status.Success" Color="{StaticResource Nexus.Palette.Green}" />
+    <SolidColorBrush x:Key="Nexus.Status.Warning" Color="{StaticResource Nexus.Palette.Amber}" />
+    <SolidColorBrush x:Key="Nexus.Status.Danger" Color="{StaticResource Nexus.Palette.Red}" />
+    <SolidColorBrush x:Key="Nexus.Status.Idle" Color="{StaticResource Nexus.Palette.Mist}" />
+
+    <!-- Selection and focus -->
+    <SolidColorBrush x:Key="Nexus.Selection.Background" Color="#1A3A46" />
+    <SolidColorBrush x:Key="Nexus.Selection.Marker" Color="{StaticResource Nexus.Palette.Cyan}" />
+    <SolidColorBrush x:Key="Nexus.Focus.Ring" Color="{StaticResource Nexus.Palette.Cyan}" />
+
+    <!-- Scrim used behind modal surfaces -->
+    <SolidColorBrush x:Key="Nexus.Scrim" Color="#B305080C" />
+
+    <!-- ================================================================
+         SPACING — a 4px base scale. Margins and padding use these names,
+         never bare numbers.
+         ================================================================ -->
+    <sys:Double x:Key="Nexus.Space.Hair">2</sys:Double>
+    <sys:Double x:Key="Nexus.Space.Xs">4</sys:Double>
+    <sys:Double x:Key="Nexus.Space.Sm">8</sys:Double>
+    <sys:Double x:Key="Nexus.Space.Md">12</sys:Double>
+    <sys:Double x:Key="Nexus.Space.Lg">16</sys:Double>
+    <sys:Double x:Key="Nexus.Space.Xl">24</sys:Double>
+    <sys:Double x:Key="Nexus.Space.Xxl">32</sys:Double>
+    <sys:Double x:Key="Nexus.Space.Huge">48</sys:Double>
+
+    <Thickness x:Key="Nexus.Pad.Card">16</Thickness>
+    <Thickness x:Key="Nexus.Pad.Panel">20</Thickness>
+    <Thickness x:Key="Nexus.Pad.Control">12,8</Thickness>
+    <Thickness x:Key="Nexus.Pad.Chip">12,6</Thickness>
+    <Thickness x:Key="Nexus.Pad.Result">14,10</Thickness>
+    <Thickness x:Key="Nexus.Pad.ResultCompact">12,6</Thickness>
+    <Thickness x:Key="Nexus.Pad.Workspace">28,20,28,20</Thickness>
+
+    <!-- ================================================================
+         RADII — restrained. Panels are nearly square; only pills round fully.
+         ================================================================ -->
+    <CornerRadius x:Key="Nexus.Radius.None">0</CornerRadius>
+    <CornerRadius x:Key="Nexus.Radius.Xs">2</CornerRadius>
+    <CornerRadius x:Key="Nexus.Radius.Sm">3</CornerRadius>
+    <CornerRadius x:Key="Nexus.Radius.Md">5</CornerRadius>
+    <CornerRadius x:Key="Nexus.Radius.Lg">8</CornerRadius>
+    <CornerRadius x:Key="Nexus.Radius.Pill">999</CornerRadius>
+
+    <!-- ================================================================
+         BORDERS
+         ================================================================ -->
+    <Thickness x:Key="Nexus.Stroke.Hairline">1</Thickness>
+    <Thickness x:Key="Nexus.Stroke.Emphasis">1.5</Thickness>
+    <Thickness x:Key="Nexus.Stroke.LeftMarker">2,0,0,0</Thickness>
+    <Thickness x:Key="Nexus.Stroke.BottomRule">0,0,0,1</Thickness>
+    <Thickness x:Key="Nexus.Stroke.TopRule">0,1,0,0</Thickness>
+    <Thickness x:Key="Nexus.Stroke.RightRule">0,0,1,0</Thickness>
+
+    <!-- ================================================================
+         TYPOGRAPHY
+         A clean UI sans for everything a person reads, and a mono face
+         reserved for telemetry, counts, paths and code. The product is not
+         monospace: hierarchy must stay obvious.
+         ================================================================ -->
+    <FontFamily x:Key="Nexus.Font.Ui">Segoe UI Variable Text, Segoe UI, Inter, system-ui</FontFamily>
+    <FontFamily x:Key="Nexus.Font.Display">Segoe UI Variable Display, Segoe UI Semibold, Segoe UI</FontFamily>
+    <FontFamily x:Key="Nexus.Font.Mono">Cascadia Mono, Consolas, JetBrains Mono, Courier New</FontFamily>
+
+    <sys:Double x:Key="Nexus.Type.Micro">10.5</sys:Double>
+    <sys:Double x:Key="Nexus.Type.Caption">11.5</sys:Double>
+    <sys:Double x:Key="Nexus.Type.Small">12.5</sys:Double>
+    <sys:Double x:Key="Nexus.Type.Body">13.5</sys:Double>
+    <sys:Double x:Key="Nexus.Type.BodyLarge">15</sys:Double>
+    <sys:Double x:Key="Nexus.Type.Title">18</sys:Double>
+    <sys:Double x:Key="Nexus.Type.Headline">22</sys:Double>
+    <sys:Double x:Key="Nexus.Type.Display">30</sys:Double>
+    <sys:Double x:Key="Nexus.Type.SearchField">17</sys:Double>
+
+    <FontWeight x:Key="Nexus.Weight.Regular">Normal</FontWeight>
+    <FontWeight x:Key="Nexus.Weight.Medium">Medium</FontWeight>
+    <FontWeight x:Key="Nexus.Weight.Semibold">SemiBold</FontWeight>
+    <FontWeight x:Key="Nexus.Weight.Bold">Bold</FontWeight>
+
+    <!-- Letter spacing for the small upper-case technical labels -->
+    <sys:Double x:Key="Nexus.Tracking.Label">1.4</sys:Double>
+    <sys:Double x:Key="Nexus.Tracking.Wide">2.2</sys:Double>
+
+    <!-- ================================================================
+         MOTION
+         Short by default. Every animation in the product uses one of these
+         durations, and all of them are suppressed when the user turns
+         animation off or asks the OS for reduced motion.
+         ================================================================ -->
+    <Duration x:Key="Nexus.Motion.Instant">0:0:0.001</Duration>
+    <Duration x:Key="Nexus.Motion.Fast">0:0:0.12</Duration>
+    <Duration x:Key="Nexus.Motion.Normal">0:0:0.20</Duration>
+    <Duration x:Key="Nexus.Motion.Slow">0:0:0.32</Duration>
+    <Duration x:Key="Nexus.Motion.Pulse">0:0:1.6</Duration>
+    <Duration x:Key="Nexus.Motion.Sweep">0:0:2.4</Duration>
+
+    <CubicEase x:Key="Nexus.Ease.Out" EasingMode="EaseOut" />
+    <CubicEase x:Key="Nexus.Ease.In" EasingMode="EaseIn" />
+    <CubicEase x:Key="Nexus.Ease.InOut" EasingMode="EaseInOut" />
+    <QuadraticEase x:Key="Nexus.Ease.Soft" EasingMode="EaseOut" />
+
+    <!-- ================================================================
+         ELEVATION
+         ================================================================ -->
+    <DropShadowEffect x:Key="Nexus.Shadow.Panel" BlurRadius="24" ShadowDepth="4"
+                      Direction="270" Color="#000000" Opacity="0.45" />
+    <DropShadowEffect x:Key="Nexus.Shadow.Popup" BlurRadius="36" ShadowDepth="8"
+                      Direction="270" Color="#000000" Opacity="0.60" />
+    <DropShadowEffect x:Key="Nexus.Glow.Accent" BlurRadius="18" ShadowDepth="0"
+                      Color="{StaticResource Nexus.Palette.Cyan}" Opacity="0.38" />
+    <DropShadowEffect x:Key="Nexus.Glow.Soft" BlurRadius="10" ShadowDepth="0"
+                      Color="{StaticResource Nexus.Palette.Cyan}" Opacity="0.22" />
+
+    <!-- ================================================================
+         3. COMPONENT TOKENS
+         ================================================================ -->
+
+    <!-- Title bar -->
+    <sys:Double x:Key="Nexus.Chrome.TitleBarHeight">40</sys:Double>
+    <sys:Double x:Key="Nexus.Chrome.ResizeBorder">6</sys:Double>
+
+    <!-- Left navigation -->
+    <sys:Double x:Key="Nexus.Nav.Width">208</sys:Double>
+    <sys:Double x:Key="Nexus.Nav.WidthCollapsed">56</sys:Double>
+    <sys:Double x:Key="Nexus.Nav.ItemHeight">38</sys:Double>
+    <sys:Double x:Key="Nexus.Nav.IconSize">16</sys:Double>
+
+    <!-- Context panel -->
+    <sys:Double x:Key="Nexus.Context.Width">340</sys:Double>
+    <sys:Double x:Key="Nexus.Context.MinWidth">280</sys:Double>
+
+    <!-- Search field -->
+    <sys:Double x:Key="Nexus.Search.Height">52</sys:Double>
+    <sys:Double x:Key="Nexus.Search.IconSize">18</sys:Double>
+
+    <!-- Result rows -->
+    <sys:Double x:Key="Nexus.Result.Height">62</sys:Double>
+    <sys:Double x:Key="Nexus.Result.HeightCompact">40</sys:Double>
+    <sys:Double x:Key="Nexus.Result.IconSize">30</sys:Double>
+    <sys:Double x:Key="Nexus.Result.IconSizeCompact">20</sys:Double>
+    <sys:Double x:Key="Nexus.Result.ThumbWidth">54</sys:Double>
+
+    <!-- Source telemetry graph -->
+    <sys:Double x:Key="Nexus.Graph.Height">128</sys:Double>
+    <sys:Double x:Key="Nexus.Graph.NodeRadius">5</sys:Double>
+
+    <!-- Scrollbars: thin, and only visible where content actually scrolls -->
+    <sys:Double x:Key="Nexus.Scrollbar.Width">10</sys:Double>
+    <sys:Double x:Key="Nexus.Scrollbar.ThumbWidth">4</sys:Double>
+    <SolidColorBrush x:Key="Nexus.Scrollbar.Thumb" Color="#2A3A4D" />
+    <SolidColorBrush x:Key="Nexus.Scrollbar.ThumbHover" Color="#3C5065" />
+
+</ResourceDictionary>

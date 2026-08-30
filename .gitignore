@@ -1,0 +1,77 @@
+## Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+dist/
+publish/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Visual Studio / Rider / VS Code
+.vs/
+.idea/
+*.DotSettings.user
+
+## NuGet
+*.nupkg
+packages/
+!packages/build/
+
+## Test output
+TestResults/
+[Cc]overage*/
+*.coverage
+*.trx
+
+## NEXUS local data — never commit user index, settings or secrets
+*.nexusdb
+*.nexusdb-wal
+*.nexusdb-shm
+*.db
+*.db-wal
+*.db-shm
+appdata/
+logs/
+*.log
+secrets.json
+*.secrets.json
+.env
+.env.*
+
+## NEXUS intelligence artifacts — derived/local model data only
+models/
+intelligence/
+**/models/
+**/intelligence/
+*.onnx
+*.onnx.data
+*.safetensors
+*.gguf
+ggml-*.bin
+*.transcripts.json
+*.embeddings
+
+## OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+## Code signing material
+# Never commit a signing certificate or its key. See docs/CODE_SIGNING.md; the build
+# reads certificate configuration from environment variables so none of it lands here.
+*.pfx
+*.p12
+*.pvk
+*.spc
+*.snk
+*.key
+*.pem
+signing-metadata.json
+
+# Release binaries belong in GitHub Releases
+NEXUS-Setup.exe
+NEXUS-*-Setup.exe

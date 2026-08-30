@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "components": [
+    {
+      "id": "ffmpeg",
+      "displayName": "FFmpeg",
+      "purpose": "Reads duration, resolution, codec and frame data from video and audio, and decodes audio for transcription.",
+      "sourceUrl": "https://www.gyan.dev/ffmpeg/builds/",
+      "license": "GPL-3.0-or-later",
+      "licenseUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "version": "9.0.1",
+      "installDirectory": "ffmpeg",
+      "archiveUrl": "https://github.com/GyanD/codexffmpeg/releases/download/9.0.1/ffmpeg-9.0.1-essentials_build.zip",
+      "archiveSizeBytes": 111253802,
+      "archiveSha256": "fec81ae03971d9dd4be3ebe02e263bd2ec1d789483f931bdba5f5715e65da2e9",
+      "approxInstalledBytes": 205508608,
+      "executables": [
+        "ffmpeg.exe",
+        "ffprobe.exe"
+      ]
+    }
+  ]
+}

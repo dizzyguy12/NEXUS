@@ -1,0 +1,33 @@
+<Application x:Class="Nexus.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:Nexus.App.Infrastructure"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Tokens.xaml" />
+                <ResourceDictionary Source="Themes/Icons.xaml" />
+                <ResourceDictionary Source="Themes/Controls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Converters are declared once here so views never allocate their own. -->
+            <infra:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+            <infra:StringToVisibilityConverter x:Key="StringToVisibility" />
+            <infra:CountToVisibilityConverter x:Key="CountToVisibility" />
+            <infra:ObjectToVisibilityConverter x:Key="ObjectToVisibility" />
+            <infra:ResultKindToIconConverter x:Key="KindToIcon" />
+            <infra:ResultKindToBrushConverter x:Key="KindToBrush" />
+            <infra:ProviderHealthToBrushConverter x:Key="HealthToBrush" />
+            <infra:BytesConverter x:Key="Bytes" />
+            <infra:RelativeTimeConverter x:Key="RelativeTime" />
+            <infra:CountConverter x:Key="Count" />
+            <infra:ModeLabelConverter x:Key="ModeLabel" />
+            <infra:EqualityConverter x:Key="Equality" />
+            <infra:MultiEqualityConverter x:Key="MultiEquality" />
+            <infra:ScaleConverter x:Key="Scale" />
+            <infra:IconKeyToGeometryConverter x:Key="IconKeyToGeometry" />
+            <infra:WorkspaceVisibilityConverter x:Key="WorkspaceVisibility" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,704 @@
+<UserControl x:Class="Nexus.App.Views.SearchView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Nexus.App.ViewModels"
+             xmlns:core="clr-namespace:Nexus.Core.Model;assembly=Nexus.Core"
+             xmlns:q="clr-namespace:Nexus.Core.Query;assembly=Nexus.Core"
+             Background="{StaticResource Nexus.Surface.Background}">
+
+    <UserControl.Resources>
+
+        <!-- ================================================================
+             RESULT ROW
+             Dense and information-first: icon, title, path, metadata, badges.
+             Quick actions appear on hover or focus and never take up space
+             when they are not needed.
+             ================================================================ -->
+        <DataTemplate x:Key="ResultRowTemplate" DataType="{x:Type vm:ResultItemViewModel}">
+            <Grid Margin="0" Background="Transparent"
+                  AutomationProperties.Name="{Binding AccessibleDescription}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Ordinal -->
+                <TextBlock Grid.Column="0" Text="{Binding Ordinal}" VerticalAlignment="Center"
+                           Width="26" TextAlignment="Right" Margin="0,0,10,0"
+                           Style="{StaticResource Nexus.Text.LabelStyle}"
+                           Opacity="0.55" />
+
+                <!-- Kind icon -->
+                <Border Grid.Column="1" Width="30" Height="30" VerticalAlignment="Center"
+                        Background="{StaticResource Nexus.Surface.Raised}"
+                        CornerRadius="{StaticResource Nexus.Radius.Sm}"
+                        Margin="0,0,12,0">
+                    <Path Data="{Binding Kind, Converter={StaticResource KindToIcon}}"
+                          Stroke="{Binding Kind, Converter={StaticResource KindToBrush}}"
+                          StrokeThickness="1.25" Fill="Transparent"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Stretch="Uniform" Width="16" Height="16" />
+                </Border>
+
+                <!-- Title, path, snippet -->
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"
+                                   Style="{StaticResource Nexus.Text.BodyStyle}"
+                                   FontWeight="{StaticResource Nexus.Weight.Medium}" />
+
+                        <Border Margin="8,0,0,0" Padding="5,1" VerticalAlignment="Center"
+                                Background="{StaticResource Nexus.Surface.Elevated}"
+                                CornerRadius="{StaticResource Nexus.Radius.Xs}"
+                                Visibility="{Binding ExtensionText, Converter={StaticResource StringToVisibility}}">
+                            <TextBlock Text="{Binding ExtensionText}"
+                                       Style="{StaticResource Nexus.Text.LabelStyle}" />
+                        </Border>
+
+                        <Border Margin="7,0,0,0" Padding="5,1" VerticalAlignment="Center"
+                                Background="{StaticResource Nexus.Surface.Selected}"
+                                BorderBrush="{StaticResource Nexus.Accent.Secondary}"
+                                BorderThickness="1"
+                                CornerRadius="{StaticResource Nexus.Radius.Xs}"
+                                Visibility="{Binding MatchReasonText, Converter={StaticResource StringToVisibility}}">
+                            <TextBlock Text="{Binding MatchReasonText}"
+                                       Style="{StaticResource Nexus.Text.LabelStyle}"
+                                       Foreground="{StaticResource Nexus.Accent.Secondary}" />
+                        </Border>
+
+                        <Path Data="{StaticResource Icon.Pin}" Margin="7,0,0,0" VerticalAlignment="Center"
+                              Stroke="{StaticResource Nexus.Accent.Primary}" StrokeThickness="1.2"
+                              Stretch="Uniform" Width="11" Height="11"
+                              Visibility="{Binding IsPinned, Converter={StaticResource BoolToVisibility}}" />
+
+                        <Border Margin="7,0,0,0" Padding="5,1" VerticalAlignment="Center"
+                                Background="#3A1F22" CornerRadius="{StaticResource Nexus.Radius.Xs}"
+                                Visibility="{Binding IsUnavailable, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{Binding AvailabilityText}"
+                                       Style="{StaticResource Nexus.Text.LabelStyle}"
+                                       Foreground="{StaticResource Nexus.Status.Danger}" />
+                        </Border>
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
+                               Style="{StaticResource Nexus.Text.MonoStyle}"
+                               Visibility="{Binding Subtitle, Converter={StaticResource StringToVisibility}}" />
+
+                    <TextBlock Text="{Binding Snippet}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"
+                               MaxHeight="17"
+                               Style="{StaticResource Nexus.Text.SecondaryStyle}"
+                               Opacity="0.82"
+                               Visibility="{Binding Snippet, Converter={StaticResource StringToVisibility}}" />
+
+                    <TextBlock Text="{Binding ResourceMetadataText}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"
+                               Style="{StaticResource Nexus.Text.LabelStyle}"
+                               Foreground="{StaticResource Nexus.Accent.Secondary}"
+                               Visibility="{Binding ResourceMetadataText, Converter={StaticResource StringToVisibility}}" />
+
+                    <TextBlock Text="{Binding DuplicateText}" Margin="0,3,0,0"
+                               Style="{StaticResource Nexus.Text.LabelStyle}"
+                               Foreground="{StaticResource Nexus.Accent.Secondary}"
+                               Visibility="{Binding DuplicateText, Converter={StaticResource StringToVisibility}}" />
+                </StackPanel>
+
+                <!-- Metadata column -->
+                <StackPanel Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right"
+                            Margin="16,0,0,0">
+                    <TextBlock Text="{Binding TimeText}" TextAlignment="Right"
+                               Style="{StaticResource Nexus.Text.MutedStyle}" />
+                    <TextBlock Text="{Binding SizeText}" TextAlignment="Right" Margin="0,2,0,0"
+                               Style="{StaticResource Nexus.Text.LabelStyle}"
+                               Visibility="{Binding SizeText, Converter={StaticResource StringToVisibility}}" />
+                </StackPanel>
+
+                <!-- Source badge -->
+                <Border Grid.Column="4" Margin="14,0,4,0" Padding="7,3" VerticalAlignment="Center"
+                        MinWidth="62"
+                        Background="{StaticResource Nexus.Surface.Panel}"
+                        BorderBrush="{StaticResource Nexus.Border.Subtle}" BorderThickness="1"
+                        CornerRadius="{StaticResource Nexus.Radius.Xs}">
+                    <TextBlock Text="{Binding SourceBadge}" TextAlignment="Center"
+                               Style="{StaticResource Nexus.Text.LabelStyle}" />
+                </Border>
+            </Grid>
+        </DataTemplate>
+
+        <!-- Selected/hover chrome for a result row -->
+        <Style x:Key="ResultItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="{StaticResource Nexus.Pad.Result}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid>
+                            <Border x:Name="Surface" Background="Transparent"
+                                    BorderBrush="Transparent"
+                                    BorderThickness="{StaticResource Nexus.Stroke.LeftMarker}" />
+                            <ContentPresenter Margin="{TemplateBinding Padding}" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background"
+                                        Value="{StaticResource Nexus.Surface.Hover}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Surface" Property="Background"
+                                        Value="{StaticResource Nexus.Surface.Selected}" />
+                                <Setter TargetName="Surface" Property="BorderBrush"
+                                        Value="{StaticResource Nexus.Selection.Marker}" />
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsSelected" Value="True" />
+                                    <Condition Property="Selector.IsSelectionActive" Value="False" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Surface" Property="Background"
+                                        Value="{StaticResource Nexus.Surface.Raised}" />
+                            </MultiTrigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush"
+                                        Value="{StaticResource Nexus.Focus.Ring}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Group header used when results are grouped by source or type -->
+        <Style x:Key="ResultGroupStyle" TargetType="GroupItem">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="GroupItem">
+                        <StackPanel>
+                            <Border Padding="14,14,14,7">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Name}"
+                                               Style="{StaticResource Nexus.Text.LabelStyle}"
+                                               Foreground="{StaticResource Nexus.Text.Accent}" />
+                                    <TextBlock Text="{Binding ItemCount, StringFormat=' · {0}'}"
+                                               Style="{StaticResource Nexus.Text.LabelStyle}" />
+                                    <Border Height="1" Width="600" VerticalAlignment="Center" Margin="12,0,0,0"
+                                            Background="{StaticResource Nexus.Border.Subtle}" />
+                                </StackPanel>
+                            </Border>
+                            <ItemsPresenter />
+                        </StackPanel>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ============================================================
+             SEARCH FIELD
+             ============================================================ -->
+        <Border Grid.Row="0" Padding="28,22,28,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border x:Name="SearchFieldSurface" Grid.Column="0"
+                        Height="{StaticResource Nexus.Search.Height}"
+                        Background="{StaticResource Nexus.Surface.Panel}"
+                        BorderBrush="{StaticResource Nexus.Border.Default}"
+                        BorderThickness="1"
+                        CornerRadius="{StaticResource Nexus.Radius.Md}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Path Grid.Column="0" Data="{StaticResource Icon.Search}"
+                              Stroke="{StaticResource Nexus.Text.Muted}" StrokeThickness="1.5"
+                              Fill="Transparent" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Stretch="Uniform"
+                              Width="{StaticResource Nexus.Search.IconSize}"
+                              Height="{StaticResource Nexus.Search.IconSize}"
+                              VerticalAlignment="Center" Margin="18,0,0,0" />
+
+                        <Grid Grid.Column="1" Margin="14,0,0,0">
+                            <TextBlock Text="Search files, code, documents, media..."
+                                       VerticalAlignment="Center"
+                                       FontFamily="{StaticResource Nexus.Font.Ui}"
+                                       FontSize="{StaticResource Nexus.Type.SearchField}"
+                                       Foreground="{StaticResource Nexus.Text.Muted}"
+                                       IsHitTestVisible="False"
+                                       Visibility="{Binding HasQuery, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+
+                            <TextBox x:Name="QueryField"
+                                     Text="{Binding QueryText, UpdateSourceTrigger=PropertyChanged, Delay=0}"
+                                     VerticalAlignment="Center"
+                                     Background="Transparent" BorderThickness="0"
+                                     FontFamily="{StaticResource Nexus.Font.Ui}"
+                                     FontSize="{StaticResource Nexus.Type.SearchField}"
+                                     Foreground="{StaticResource Nexus.Text.Primary}"
+                                     CaretBrush="{StaticResource Nexus.Accent.Primary}"
+                                     SelectionBrush="{StaticResource Nexus.Selection.Background}"
+                                     AutomationProperties.Name="Search query"
+                                     KeyDown="OnQueryKeyDown" />
+                        </Grid>
+
+                        <Button Grid.Column="2" Style="{StaticResource Nexus.Button.Icon}"
+                                Command="{Binding ClearCommand}" Margin="0,0,4,0"
+                                ToolTip="Clear (Esc)" AutomationProperties.Name="Clear search"
+                                Visibility="{Binding HasQuery, Converter={StaticResource BoolToVisibility}}">
+                            <Path Data="{StaticResource Icon.Close}"
+                                  Stroke="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                  StrokeThickness="1.4" Stretch="Uniform" Width="11" Height="11" />
+                        </Button>
+
+                        <!-- Filter button with a live count badge -->
+                        <Button Grid.Column="3" Style="{StaticResource Nexus.Button.Icon}"
+                                Command="{Binding ToggleFilterPanelCommand}" Margin="0,0,12,0"
+                                ToolTip="Filters" AutomationProperties.Name="Toggle filters">
+                            <Grid>
+                                <Path Data="{StaticResource Icon.Filter}"
+                                      Stroke="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                                      StrokeThickness="1.3" Fill="Transparent" StrokeLineJoin="Round"
+                                      Stretch="Uniform" Width="15" Height="15" />
+                                <Border HorizontalAlignment="Right" VerticalAlignment="Top"
+                                        Margin="0,-4,-6,0" MinWidth="14" Height="14" Padding="3,0"
+                                        Background="{StaticResource Nexus.Accent.Primary}"
+                                        CornerRadius="{StaticResource Nexus.Radius.Pill}"
+                                        Visibility="{Binding Filters.ActiveCount, Converter={StaticResource CountToVisibility}}">
+                                    <TextBlock Text="{Binding Filters.ActiveCount}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               FontFamily="{StaticResource Nexus.Font.Mono}"
+                                               FontSize="9"
+                                               Foreground="{StaticResource Nexus.Text.OnAccent}" />
+                                </Border>
+                            </Grid>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <Button Style="{StaticResource Nexus.Button.Primary}"
+                            Command="{Binding SearchCommand}" Height="40" MinWidth="86"
+                            Content="Search" AutomationProperties.Name="Run search" />
+                    <Button Style="{StaticResource Nexus.Button}" Margin="8,0,0,0" Height="40"
+                            Command="{Binding SaveSearchCommand}"
+                            ToolTip="Save this search" AutomationProperties.Name="Save search">
+                        <Path Data="{StaticResource Icon.Saved}"
+                              Stroke="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                              StrokeThickness="1.3" Fill="Transparent" StrokeLineJoin="Round"
+                              Stretch="Uniform" Width="14" Height="14" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ============================================================
+             MODE CHIPS + STATUS
+             ============================================================ -->
+        <Grid Grid.Row="1" Margin="28,14,28,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <ItemsControl Grid.Column="0" ItemsSource="{Binding AvailableModes}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ToggleButton Style="{StaticResource Nexus.Chip}" Margin="0,0,6,0"
+                                      Content="{Binding Converter={StaticResource ModeLabel}}"
+                                      Tag="{Binding}"
+                                      Click="OnModeChipClick"
+                                      AutomationProperties.Name="{Binding Converter={StaticResource ModeLabel}}">
+                            <ToggleButton.IsChecked>
+                                <MultiBinding Converter="{StaticResource MultiEquality}" Mode="OneWay">
+                                    <Binding Path="DataContext.Mode"
+                                             RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                    <Binding />
+                                </MultiBinding>
+                            </ToggleButton.IsChecked>
+                        </ToggleButton>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{Binding OfflineText}" VerticalAlignment="Center" Margin="0,0,14,0"
+                           Style="{StaticResource Nexus.Text.LabelStyle}"
+                           Foreground="{StaticResource Nexus.Status.Warning}"
+                           Visibility="{Binding OfflineText, Converter={StaticResource StringToVisibility}}" />
+
+                <TextBlock Text="{Binding DuplicatesText}" VerticalAlignment="Center" Margin="0,0,14,0"
+                           Style="{StaticResource Nexus.Text.LabelStyle}"
+                           Visibility="{Binding DuplicatesText, Converter={StaticResource StringToVisibility}}" />
+
+                <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center"
+                           Style="{StaticResource Nexus.Text.SecondaryStyle}" />
+
+                <TextBlock Text="{Binding TimingText}" VerticalAlignment="Center" Margin="10,0,0,0"
+                           Style="{StaticResource Nexus.Text.LabelStyle}"
+                           Visibility="{Binding TimingText, Converter={StaticResource StringToVisibility}}" />
+
+                <Button Style="{StaticResource Nexus.Button.Icon}" Margin="10,0,0,0"
+                        Command="{Binding TogglePreviewCommand}"
+                        ToolTip="Toggle preview panel" AutomationProperties.Name="Toggle preview panel">
+                    <Path Data="{StaticResource Icon.Chevron}"
+                          Stroke="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
+                          StrokeThickness="1.4" Stretch="Uniform" Width="10" Height="10" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Thin progress line while providers are still reporting -->
+        <ProgressBar Grid.Row="1" VerticalAlignment="Bottom" Margin="28,0"
+                     Style="{StaticResource Nexus.ProgressBar}" IsIndeterminate="True"
+                     Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}" />
+
+        <!-- Visible, user-controlled structured interpretation from local Qwen. -->
+        <Border Grid.Row="2" Margin="28,0,28,10" Padding="12,8"
+                Background="{StaticResource Nexus.Surface.Panel}"
+                BorderBrush="{StaticResource Nexus.Border.Subtle}"
+                BorderThickness="1"
+                CornerRadius="{StaticResource Nexus.Radius.Sm}"
+                Visibility="{Binding HasInterpretedQuery, Converter={StaticResource BoolToVisibility}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="{Binding InterpretedQueryMessage}"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource Nexus.Text.LabelStyle}"
+                           Foreground="{StaticResource Nexus.Accent.Secondary}" />
+
+                <TextBlock Grid.Column="1" Text="{Binding InterpretedQueryText}"
+                           Margin="12,0" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Style="{StaticResource Nexus.Text.MonoStyle}" />
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button Style="{StaticResource Nexus.Button}" Padding="10,4"
+                            Content="Apply" Command="{Binding ApplyInterpretedQueryCommand}" />
+                    <Button Style="{StaticResource Nexus.Button.Ghost}" Padding="10,4" Margin="6,0,0,0"
+                            Content="Edit" Command="{Binding EditInterpretedQueryCommand}" />
+                    <Button Style="{StaticResource Nexus.Button.Ghost}" Padding="10,4" Margin="6,0,0,0"
+                            Content="Ignore" Command="{Binding IgnoreInterpretedQueryCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ============================================================
+             RESULTS + FILTERS + PREVIEW
+             ============================================================ -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" MinWidth="360" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- FILTER DRAWER -->
+            <Border Grid.Column="0" Width="240"
+                    Background="{StaticResource Nexus.Surface.Panel}"
+                    BorderBrush="{StaticResource Nexus.Border.Subtle}"
+                    BorderThickness="{StaticResource Nexus.Stroke.RightRule}"
+                    Visibility="{Binding IsFilterPanelOpen, Converter={StaticResource BoolToVisibility}}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="18,18,14,18">
+                        <Grid Margin="0,0,0,16">
+                            <TextBlock Text="Filters" Style="{StaticResource Nexus.Text.LabelStyle}"
+                                       VerticalAlignment="Center" />
+                            <Button HorizontalAlignment="Right" Style="{StaticResource Nexus.Button.Ghost}"
+                                    Padding="6,2" Content="Clear"
+                                    Command="{Binding ClearFiltersCommand}"
+                                    FontSize="{StaticResource Nexus.Type.Caption}" />
+                        </Grid>
+
+                        <TextBlock Text="Source" Style="{StaticResource Nexus.SectionLabel}" />
+                        <ItemsControl ItemsSource="{Binding Filters.Sources}" Margin="0,0,0,18">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Style="{StaticResource Nexus.CheckBox}" Margin="0,0,0,7"
+                                              Content="{Binding Label}"
+                                              IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Type" Style="{StaticResource Nexus.SectionLabel}" />
+                        <ItemsControl ItemsSource="{Binding Filters.Kinds}" Margin="0,0,0,18">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Style="{StaticResource Nexus.CheckBox}" Margin="0,0,0,7"
+                                              Content="{Binding Label}"
+                                              IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Modified" Style="{StaticResource Nexus.SectionLabel}" />
+                        <ItemsControl ItemsSource="{Binding Filters.DateOptions}" Margin="0,0,0,18">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <RadioButton GroupName="DateFilter" Margin="0,0,0,7"
+                                                 Content="{Binding Label}"
+                                                 Checked="OnDateFilterChecked" Tag="{Binding}"
+                                                 Style="{StaticResource Nexus.RadioButton}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Size" Style="{StaticResource Nexus.SectionLabel}" />
+                        <ItemsControl ItemsSource="{Binding Filters.SizeOptions}" Margin="0,0,0,18">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <RadioButton GroupName="SizeFilter" Margin="0,0,0,7"
+                                                 Content="{Binding Label}"
+                                                 Checked="OnSizeFilterChecked" Tag="{Binding}"
+                                                 Style="{StaticResource Nexus.RadioButton}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Extension" Style="{StaticResource Nexus.SectionLabel}" />
+                        <TextBox Style="{StaticResource Nexus.TextBox}"
+                                 Text="{Binding Filters.ExtensionText, UpdateSourceTrigger=LostFocus}"
+                                 ToolTip="Comma separated, e.g. fbx, blend"
+                                 AutomationProperties.Name="Extension filter" />
+
+                        <TextBlock Text="Resource Format" Style="{StaticResource Nexus.SectionLabel}" Margin="0,18,0,10" />
+                        <ItemsControl ItemsSource="{Binding Filters.ResourceFormats}" Margin="0,0,0,18">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Style="{StaticResource Nexus.CheckBox}" Margin="0,0,0,7"
+                                              Content="{Binding Label}"
+                                              IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Resource Type" Style="{StaticResource Nexus.SectionLabel}" />
+                        <ItemsControl ItemsSource="{Binding Filters.ResourceTypes}" Margin="0,0,0,18">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Style="{StaticResource Nexus.CheckBox}" Margin="0,0,0,7"
+                                              Content="{Binding Label}"
+                                              IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Access" Style="{StaticResource Nexus.SectionLabel}" />
+                        <ItemsControl ItemsSource="{Binding Filters.ResourceAccesses}" Margin="0,0,0,18">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Style="{StaticResource Nexus.CheckBox}" Margin="0,0,0,7"
+                                              Content="{Binding Label}"
+                                              IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Grouping" Style="{StaticResource Nexus.SectionLabel}" Margin="0,18,0,10" />
+                        <ComboBox Style="{StaticResource Nexus.ComboBox}"
+                                  ItemsSource="{Binding GroupingOptions}"
+                                  SelectedItem="{Binding Grouping}"
+                                  AutomationProperties.Name="Result grouping" />
+
+                        <TextBlock Text="Sort" Style="{StaticResource Nexus.SectionLabel}" Margin="0,14,0,10" />
+                        <ComboBox Style="{StaticResource Nexus.ComboBox}"
+                                  ItemsSource="{Binding SortOptions}"
+                                  SelectedItem="{Binding Sort}"
+                                  AutomationProperties.Name="Result sort order" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- RESULT LIST -->
+            <Grid Grid.Column="1">
+                <ListBox x:Name="ResultList"
+                         Style="{StaticResource Nexus.ListBox}"
+                         ItemsSource="{Binding ResultsView}"
+                         SelectedItem="{Binding Selected}"
+                         ItemTemplate="{StaticResource ResultRowTemplate}"
+                         ItemContainerStyle="{StaticResource ResultItemStyle}"
+                         MouseDoubleClick="OnResultDoubleClick"
+                         KeyDown="OnResultKeyDown"
+                         AutomationProperties.Name="Search results">
+                    <ListBox.GroupStyle>
+                        <GroupStyle ContainerStyle="{StaticResource ResultGroupStyle}" />
+                    </ListBox.GroupStyle>
+
+                    <ListBox.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Open" InputGestureText="Enter"
+                                      Command="{Binding PlacementTarget.DataContext.OpenCommand,
+                                                RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            <MenuItem Header="Reveal in Explorer" InputGestureText="Ctrl+Enter"
+                                      Command="{Binding PlacementTarget.DataContext.RevealCommand,
+                                                RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            <MenuItem Header="Open containing folder"
+                                      Command="{Binding PlacementTarget.DataContext.OpenFolderCommand,
+                                                RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            <MenuItem Header="Open in editor"
+                                      Command="{Binding PlacementTarget.DataContext.OpenInEditorCommand,
+                                                RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            <MenuItem Header="Open with…"
+                                      Command="{Binding PlacementTarget.DataContext.OpenWithCommand,
+                                                RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            <Separator />
+                            <MenuItem Header="Copy path" InputGestureText="Ctrl+C"
+                                      Command="{Binding PlacementTarget.DataContext.CopyPathCommand,
+                                                RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            <MenuItem Header="Copy name"
+                                      Command="{Binding PlacementTarget.DataContext.CopyNameCommand,
+                                                RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                            <Separator />
+                            <MenuItem Header="Pin to Saved" InputGestureText="Ctrl+D"
+                                      Command="{Binding PlacementTarget.DataContext.TogglePinCommand,
+                                                RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                        </ContextMenu>
+                    </ListBox.ContextMenu>
+                </ListBox>
+
+                <!-- EMPTY STATE: before any search -->
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="520"
+                            Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVisibility}}">
+                    <!-- One shared 24x24 space so the layers keep their relative geometry. -->
+                    <Viewbox Width="66" Height="66" HorizontalAlignment="Center" Opacity="0.5"
+                             Margin="0,0,0,20">
+                        <Canvas Width="24" Height="24">
+                            <Path Data="{StaticResource Nexus.Mark.Hex}"
+                                  Stroke="{StaticResource Nexus.Accent.Secondary}" StrokeThickness="0.8" />
+                            <Path Data="{StaticResource Nexus.Mark.Spokes}"
+                                  Stroke="{StaticResource Nexus.Accent.Primary}" StrokeThickness="0.9" />
+                            <Path Data="{StaticResource Nexus.Mark.Nodes}"
+                                  Fill="{StaticResource Nexus.Accent.Primary}" />
+                            <Path Data="{StaticResource Nexus.Mark.Core}"
+                                  Fill="{StaticResource Nexus.Accent.Highlight}" />
+                        </Canvas>
+                    </Viewbox>
+
+                    <TextBlock Text="Search this PC in one place."
+                               HorizontalAlignment="Center" TextAlignment="Center"
+                               Style="{StaticResource Nexus.Text.TitleStyle}" />
+
+                    <TextBlock Margin="0,10,0,0" HorizontalAlignment="Center" TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               Style="{StaticResource Nexus.Text.SecondaryStyle}"
+                               Text="Type a file name, phrase, project, extension, or anything you remember. Optional online sources appear after you configure them." />
+
+                    <Border Margin="0,26,0,0" Padding="18,14"
+                            Background="{StaticResource Nexus.Surface.Panel}"
+                            BorderBrush="{StaticResource Nexus.Border.Subtle}" BorderThickness="1"
+                            CornerRadius="{StaticResource Nexus.Radius.Md}">
+                        <StackPanel>
+                            <TextBlock Text="Try an operator" Style="{StaticResource Nexus.SectionLabel}" />
+                            <ItemsControl ItemsSource="{Binding ExampleQueries}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource Nexus.Button.Ghost}"
+                                                HorizontalContentAlignment="Left" Padding="0,3"
+                                                Click="OnExampleClick" Tag="{Binding Query}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Query}" MinWidth="180"
+                                                           Style="{StaticResource Nexus.Text.MonoStyle}"
+                                                           Foreground="{StaticResource Nexus.Text.Accent}" />
+                                                <TextBlock Text="{Binding Description}" Margin="14,0,0,0"
+                                                           Style="{StaticResource Nexus.Text.MutedStyle}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Recent searches, when there are any -->
+                    <StackPanel Margin="0,22,0,0"
+                                Visibility="{Binding History.Count, Converter={StaticResource CountToVisibility}}">
+                        <TextBlock Text="Recent" Style="{StaticResource Nexus.SectionLabel}" />
+                        <ItemsControl ItemsSource="{Binding History}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource Nexus.Button}" Margin="0,0,6,6"
+                                            Padding="10,5" Content="{Binding QueryText}"
+                                            Click="OnHistoryClick" Tag="{Binding}"
+                                            FontSize="{StaticResource Nexus.Type.Caption}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- EMPTY STATE: search returned nothing -->
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440"
+                            Visibility="{Binding ShowNoResults, Converter={StaticResource BoolToVisibility}}">
+                    <Path Data="{StaticResource Icon.Search}" HorizontalAlignment="Center"
+                          Stroke="{StaticResource Nexus.Text.Muted}" StrokeThickness="1.2"
+                          Fill="Transparent" Stretch="Uniform" Width="34" Height="34" Opacity="0.5" />
+                    <TextBlock Text="No matches found" Margin="0,18,0,0" HorizontalAlignment="Center"
+                               Style="{StaticResource Nexus.Text.LabelStyle}"
+                               Foreground="{StaticResource Nexus.Text.Secondary}" />
+                    <TextBlock Margin="0,10,0,0" HorizontalAlignment="Center" TextAlignment="Center"
+                               TextWrapping="Wrap" Style="{StaticResource Nexus.Text.SecondaryStyle}"
+                               Text="Try fewer terms, another source, or clear active filters." />
+                    <Button Style="{StaticResource Nexus.Button}" HorizontalAlignment="Center" Margin="0,18,0,0"
+                            Content="Clear filters" Command="{Binding ClearFiltersCommand}"
+                            Visibility="{Binding Filters.ActiveCount, Converter={StaticResource CountToVisibility}}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- PREVIEW PANEL -->
+            <Border Grid.Column="2"
+                    Width="{StaticResource Nexus.Context.Width}"
+                    Background="{StaticResource Nexus.Surface.Panel}"
+                    BorderBrush="{StaticResource Nexus.Border.Subtle}"
+                    BorderThickness="1,0,0,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsPreviewOpen}" Value="True" />
+                                    <Condition Binding="{Binding HasSelection}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Visible" />
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+
+                <views:ResultPreview xmlns:views="clr-namespace:Nexus.App.Views"
+                                     DataContext="{Binding}" />
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

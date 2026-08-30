@@ -1,0 +1,59 @@
+<Project>
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <AccelerateBuildsInVisualStudio>true</AccelerateBuildsInVisualStudio>
+    <NoWarn>$(NoWarn);CA1848;CA2007;CA1031;CA1303;CA1062</NoWarn>
+  </PropertyGroup>
+
+  <!--
+    Release identity. NEXUS ships three cumulative releases from this single tree:
+    1.0.0, 1.5.0 and 2.0.0. `NexusVersion` is the only value a build passes in;
+    everything else - assembly metadata, the feature tier compiled into the product,
+    the installer version and the artifact name - is derived from it, so a release
+    can never claim a version its binaries do not carry.
+
+        dotnet build -p:NexusVersion=1.5.0
+  -->
+  <PropertyGroup>
+    <NexusVersion Condition="'$(NexusVersion)' == ''">2.0.0</NexusVersion>
+
+    <NexusReleaseTier Condition="'$(NexusReleaseTier)' == '' AND $(NexusVersion.StartsWith('1.0'))">V10</NexusReleaseTier>
+    <NexusReleaseTier Condition="'$(NexusReleaseTier)' == '' AND $(NexusVersion.StartsWith('1.5'))">V15</NexusReleaseTier>
+    <NexusReleaseTier Condition="'$(NexusReleaseTier)' == '' AND $(NexusVersion.StartsWith('2.'))">V20</NexusReleaseTier>
+    <NexusReleaseTier Condition="'$(NexusReleaseTier)' == ''">V20</NexusReleaseTier>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Product>NEXUS</Product>
+    <Company>NEXUS</Company>
+    <Authors>NEXUS</Authors>
+    <VersionPrefix>$(NexusVersion)</VersionPrefix>
+    <AssemblyVersion>$(NexusVersion).0</AssemblyVersion>
+    <FileVersion>$(NexusVersion).0</FileVersion>
+    <InformationalVersion>$(NexusVersion)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Copyright>Copyright © 2026</Copyright>
+    <NeutralLanguage>en-US</NeutralLanguage>
+  </PropertyGroup>
+
+  <!--
+    The tier is stamped as assembly metadata rather than a compile-time #if so that a
+    single binary set stays debuggable and every assembly in the release agrees on
+    which feature surface it belongs to.
+  -->
+  <ItemGroup>
+    <AssemblyMetadata Include="NexusReleaseTier" Value="$(NexusReleaseTier)" />
+  </ItemGroup>
+
+</Project>
